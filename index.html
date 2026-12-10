@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delta Step – Puzzle Galaksi Translasi</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;font-family:"Trebuchet MS",Verdana,sans-serif;color:#eeeaff;line-height:1.5;background:radial-gradient(ellipse at 15% 0,#3b1a70 0,transparent 55%),radial-gradient(ellipse at 95% 100%,#0e3b60 0,transparent 50%),#0a0520;background-attachment:fixed}
+#st{position:fixed;top:0;left:0;width:2px;height:2px;border-radius:50%;animation:tw 4s infinite alternate;z-index:0;pointer-events:none}
+@keyframes tw{from{opacity:.35}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#st{animation:none}}
+#bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:8px 14px;background:rgba(10,5,32,.92);border-bottom:1px solid #4b3d9a}
+#bar b{font-size:1.1em;color:#ffd166;white-space:nowrap}
+#who{flex:1;text-align:center;font-size:.85em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sc{font-weight:bold;color:#5ce1e6;white-space:nowrap}
+main{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:14px}
+.card{background:rgba(22,13,56,.85);border:1px solid #5444b0;border-radius:16px;padding:16px;margin-bottom:12px}
+h1,h2,h3{margin:.2em 0 .4em}
+h2{color:#ffd166}h3{color:#5ce1e6}
+.b{background:#ffd166;color:#24133f;border:0;border-radius:12px;padding:10px 18px;font:bold 1em "Trebuchet MS",sans-serif;cursor:pointer;margin:4px 4px 4px 0}
+.b.g{background:transparent;color:#ffd166;border:1px solid #ffd166}
+.b:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible,canvas:focus-visible{outline:3px solid #5ce1e6;outline-offset:2px}
+input,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid #6a5acd;background:#120a33;color:#fff;font:inherit;margin:4px 0 10px}
+.logo{text-align:center;padding:10px 0}
+.logo .d{font-size:4.2em;line-height:1;color:#ffd166;text-shadow:0 0 24px #ff5d8f}
+.logo h1{font-size:2.2em;letter-spacing:.18em;margin:0}
+.chs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:10px}
+.cc{background:#150c3a;border:2px solid #4b3d9a;border-radius:14px;color:#fff;padding:10px 6px;cursor:pointer;font:inherit}
+.cc.on{border-color:#ffd166;background:#2d1b63}
+.cc span{display:block;font-size:2.2em}
+.cc small{color:#b9b0ee}
+.goal{display:flex;gap:12px;margin:10px 0}
+.goal i{flex:0 0 34px;height:34px;border-radius:50%;background:#ffd166;color:#24133f;font-style:normal;font-weight:bold;display:grid;place-items:center}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+td,th{border:1px solid #5444b0;padding:6px 8px;text-align:left}
+th{background:#2d1b63}
+.ex{background:#120a33;border-left:4px solid #5ce1e6;padding:8px 12px;border-radius:8px;margin:8px 0}
+.lv{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#150c3a;color:#fff;border:2px solid #5444b0;border-radius:14px;padding:12px;margin:8px 0;font:inherit;cursor:pointer}
+.lv:disabled{opacity:.45;cursor:not-allowed}
+.lv span{font-size:2.4em}
+.lv em{margin-left:auto;color:#ffd166;font-style:normal;letter-spacing:2px;white-space:nowrap}
+.ch{display:flex;align-items:center;gap:10px;margin:6px 0}
+.ch>span{font-size:2.4em}
+#bub{background:#2d1b63;border-radius:14px;padding:6px 12px;font-size:.9em}
+.play{display:flex;flex-direction:column;gap:12px;align-items:center}
+.pn{width:100%}
+#cv{display:block;touch-action:none;cursor:grab;border-radius:12px;border:2px solid #6a5acd;width:min(100%,max(220px,calc(100vh - 260px)),520px);aspect-ratio:1}
+@media(orientation:landscape) and (min-width:640px){.play{flex-direction:row;align-items:flex-start}.pn{flex:1}}
+#ro{background:#120a33;border-radius:10px;padding:8px 12px;margin-bottom:8px;font-size:.92em}
+.nd{display:inline-grid;grid-template-columns:repeat(3,44px);gap:4px;margin:4px 8px 4px 0}
+.nd button{height:40px;border-radius:10px;border:1px solid #6a5acd;background:#1b1050;color:#fff;font-size:1.1em;cursor:pointer}
+.op{display:block;width:100%;text-align:left;background:#150c3a;color:#fff;border:2px solid #4b3d9a;border-radius:12px;padding:10px 12px;margin:6px 0;font:inherit;cursor:pointer}
+.op.ok{border-color:#6bf08d;background:#103a25}
+.op.no{border-color:#ff5d8f;background:#4a1230}
+.op b{color:#ffd166;margin-right:8px}
+#fb{border-radius:12px;padding:10px 12px;margin:8px 0}
+#fb.ok{background:#103a25;border:1px solid #6bf08d}
+#fb.no{background:#3d1230;border:1px solid #ff5d8f}
+.rf{margin:6px 0}
+.em{display:flex;gap:8px;margin:6px 0 12px}
+.em button{font-size:2em;background:#150c3a;border:2px solid #4b3d9a;border-radius:12px;cursor:pointer;padding:2px 10px}
+.em button.on{border-color:#ffd166;background:#2d1b63}
+.big{font-size:3em;color:#ffd166;text-align:center}
+</style>
+</head>
+<body>
+<div id="st"></div>
+<div id="bar"><b>Δ DELTA STEP</b><div id="who"></div><div id="sc"></div><button class="b g" id="mu" aria-label="Musik" style="padding:4px 10px">🔇</button></div>
+<main>
+
+<section class="scr" id="s-start">
+ <div class="logo"><div class="d">Δ</div><h1>DELTA STEP</h1><p>Seret titik, bangun, dan kurva menembus galaksi. Kuasai translasi lewat puzzle!</p></div>
+ <div class="card">
+  <label for="nm">Nama</label><input id="nm" maxlength="30" autocomplete="off" placeholder="Nama lengkapmu">
+  <label for="kl">Kelas</label><input id="kl" maxlength="12" autocomplete="off" placeholder="Contoh: IX-A">
+  <p>Pilih karakter pemandumu:</p>
+  <div class="chs" id="chs"></div>
+  <div id="err" style="color:#ff8fb0"></div>
+  <button class="b" id="go">Mulai Misi</button>
+ </div>
+</section>
+
+<section class="scr" id="s-goal" hidden>
+ <div class="card">
+  <h2>🎯 Tujuan Pembelajaran</h2>
+  <p>Setelah menyelesaikan misi Delta Step, kamu mampu:</p>
+  <div class="goal"><i>1</i><div><b>Menjelaskan pengertian translasi.</b><br>Translasi adalah pergeseran setiap titik pada bidang dengan jarak dan arah yang sama. Bentuk dan ukuran bangun tidak berubah, hanya posisinya.</div></div>
+  <div class="goal"><i>2</i><div><b>Menentukan arah pergeseran sumbu x dan y.</b><br>Menyatakan pergeseran sebagai vektor T = (a, b): a untuk arah x (kanan +, kiri −) dan b untuk arah y (atas +, bawah −).</div></div>
+  <div class="goal"><i>3</i><div><b>Menentukan bayangan, titik asal, dan vektor translasi.</b><br>Memakai x′ = x + a dan y′ = y + b, juga membalikkannya saat bayangan sudah diketahui.</div></div>
+  <div class="goal"><i>4</i><div><b>Menentukan hasil translasi bangun datar dan kurva.</b><br>Menggeser semua titik sudut segitiga dan menentukan persamaan parabola setelah digeser.</div></div>
+  <div class="goal"><i>5</i><div><b>Menyelesaikan komposisi translasi.</b><br>Menggabungkan dua translasi berurutan dengan menjumlahkan vektornya.</div></div>
+  <button class="b" data-go="mat">Lanjut ke Materi</button>
+ </div>
+</section>
+
+<section class="scr" id="s-mat" hidden>
+ <div class="card">
+  <h2 id="mt"></h2><small id="ml" style="color:#b9b0ee"></small>
+  <div id="mb"></div>
+  <button class="b g" id="mp">‹ Sebelumnya</button><button class="b" id="mn">Berikutnya ›</button>
+ </div>
+</section>
+
+<section class="scr" id="s-map" hidden>
+ <div class="card">
+  <h2>🚀 Peta Misi</h2>
+  <p>Tiap level berisi 3 tugas seimbang: 1 puzzle seret + 2 soal pilihan ganda. Selesaikan level berurutan. Jika jawaban salah, pembahasan akan muncul.</p>
+  <div id="lvs"></div>
+  <button class="b g" data-go="mat">Buka Materi Lagi</button>
+  <button class="b" id="toRef" disabled>Lanjut ke Refleksi</button>
+ </div>
+</section>
+
+<section class="scr" id="s-play" hidden>
+ <div class="card">
+  <h3 id="lvt"></h3>
+  <div class="ch"><span id="av"></span><div id="bub"></div></div>
+  <p id="q" style="font-size:1.05em"></p>
+ </div>
+ <div class="play">
+  <div id="puz"><canvas id="cv" tabindex="0" aria-label="Bidang koordinat, seret untuk menggeser"></canvas></div>
+  <div class="pn">
+   <div id="pc">
+    <div id="ro"></div>
+    <div class="nd"><span></span><button data-d="0,1" aria-label="Atas">▲</button><span></span><button data-d="-1,0" aria-label="Kiri">◀</button><button data-d="0,-1" aria-label="Bawah">▼</button><button data-d="1,0" aria-label="Kanan">▶</button></div>
+    <button class="b g" id="rs">Reset</button><button class="b" id="ck">Cek Jawaban</button>
+   </div>
+   <div id="mc"></div>
+   <div id="fb" hidden></div>
+   <button class="b" id="nx" hidden>Lanjut</button>
+  </div>
+ </div>
+</section>
+
+<section class="scr" id="s-ref" hidden>
+ <div class="card">
+  <h2>🪞 Refleksi Pembelajaran</h2>
+  <p>Seberapa paham kamu tentang translasi sekarang?</p>
+  <div class="em" id="em"></div>
+  <label for="r1">1. Apa yang sudah kamu pahami tentang translasi?</label><textarea id="r1" rows="2"></textarea>
+  <label for="r2">2. Bagian mana yang masih sulit atau membingungkan?</label><textarea id="r2" rows="2"></textarea>
+  <label for="r3">3. Apa rencanamu agar semakin mahir?</label><textarea id="r3" rows="2"></textarea>
+  <div id="rerr" style="color:#ff8fb0"></div>
+  <button class="b" id="fin">Lihat Hasil Akhir</button>
+ </div>
+</section>
+
+<section class="scr" id="s-end" hidden>
+ <div class="card" id="endc"></div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const m=n=>String(n).replace('-','−'),pt=(x,y)=>'('+m(x)+', '+m(y)+')',pr=n=>n<0?'('+m(n)+')':n;
+const arah=(n,a,b)=>n>0?a+' '+n:n<0?b+' '+(-n):'diam';
+const CH=[{e:'🧑‍🚀',n:'Nova',r:'Astronot',ok:'Mantap! Posisinya tepat!',no:'Tenang, kita bahas bareng.'},
+{e:'👽',n:'Zorb',r:'Alien Navigator',ok:'Bzzt! Jawabanmu bersinar!',no:'Koordinatnya meleset. Cek pembahasannya.'},
+{e:'🤖',n:'Robo-9',r:'Robot Insinyur',ok:'Perhitungan valid. Lanjut!',no:'Galat terdeteksi. Pelajari langkahnya.'},
+{e:'☄️',n:'Komet',r:'Pemburu Bintang',ok:'Wusss! Tepat sasaran!',no:'Hampir! Pahami caranya dulu.'}];
+const M=[
+{t:'1. Pengertian Translasi',l:'Dipakai di Level 1',h:`<p>Translasi (pergeseran) memindahkan <b>setiap titik</b> pada bidang sejauh dan searah yang sama. Bangun hasilnya <b>kongruen</b> dengan aslinya: bentuk dan ukuran tetap, hanya posisinya yang berpindah.</p><p>Translasi ditulis sebagai vektor <b>T = (a, b)</b>. Huruf Δ (delta) berarti perubahan, jadi <b>a = Δx</b> dan <b>b = Δy</b>. Titik hasil translasi disebut <b>bayangan</b> dan diberi tanda aksen (A′).</p>`},
+{t:'2. Arah Sumbu x dan y',l:'Dipakai di Level 1',h:`<table><tr><th>Nilai</th><th>Arah</th></tr><tr><td>a &gt; 0</td><td>geser ke kanan sejauh a</td></tr><tr><td>a &lt; 0</td><td>geser ke kiri sejauh |a|</td></tr><tr><td>b &gt; 0</td><td>geser ke atas sejauh b</td></tr><tr><td>b &lt; 0</td><td>geser ke bawah sejauh |b|</td></tr></table><div class="ex"><b>Contoh:</b> T = (−3, 2) berarti 3 satuan ke kiri (arah x) dan 2 satuan ke atas (arah y).</div>`},
+{t:'3. Translasi Titik',l:'Dipakai di Level 1 dan 2',h:`<p>Titik P(x, y) oleh T = (a, b) menjadi <b>P′(x + a, y + b)</b>.</p><div class="ex"><b>Contoh 1:</b> P(2, 4), T = (3, −6). P′ = (2 + 3, 4 + (−6)) = (5, −2).</div><p>Jika bayangan diketahui:</p><ul><li>Titik asal: x = x′ − a, y = y′ − b</li><li>Vektor translasi: a = x′ − x, b = y′ − y</li></ul><div class="ex"><b>Contoh 2:</b> A(1, 2) menjadi A′(4, 6). T = (4 − 1, 6 − 2) = (3, 4).</div>`},
+{t:'4. Translasi Bangun Datar',l:'Dipakai di Level 2',h:`<p>Geser <b>semua titik sudut</b> dengan vektor yang sama, lalu hubungkan kembali.</p><div class="ex"><b>Contoh:</b> Segitiga K(0, 0), L(2, 0), M(0, 3) dengan T = (1, −2).<br>K′ = (1, −2), L′ = (3, −2), M′ = (1, 1).<br>Panjang sisi dan besar sudut tidak berubah.</div>`},
+{t:'5. Translasi Kurva dan Komposisi',l:'Dipakai di Level 3',h:`<p><b>Kurva:</b> y = f(x) oleh T = (a, b) menjadi <b>y − b = f(x − a)</b>. Untuk parabola y = x², puncak berpindah dari (0, 0) ke (a, b).</p><div class="ex"><b>Contoh:</b> y = x² dengan T = (1, 3) menjadi y = (x − 1)² + 3, puncak (1, 3).</div><p><b>Komposisi:</b> T₁ = (a₁, b₁) dilanjutkan T₂ = (a₂, b₂) sama dengan satu translasi <b>(a₁ + a₂, b₁ + b₂)</b>.</p><div class="ex"><b>Contoh:</b> T₁ = (1, 2), T₂ = (3, −5) → T = (4, −3).</div>`}];
+const L=[
+{n:'Level 1',pl:'Planet Alfa',ic:'🪐',sub:'Translasi titik',tasks:[
+{t:'p',k:'pt',T:[4,-3],P:[[-2,1,'A']],q:'Titik A(−2, 1) ditranslasikan oleh T = (4, −3). Seret titik A ke posisi bayangannya A′.'},
+{t:'m',q:'Titik A(3, −2) ditranslasikan oleh T = (−4, 5). Koordinat bayangan A′ adalah ...',o:['(7, −7)','(−1, −3)','(−1, 3)','(1, 3)','(−7, 3)'],a:2,b:'x′ = 3 + (−4) = −1 dan y′ = −2 + 5 = 3, sehingga A′(−1, 3). Kesalahan umum: mengurangi, bukan menjumlahkan, atau salah tanda.'},
+{t:'m',q:'Bayangan titik P oleh T = (3, −4) adalah P′(2, −1). Koordinat titik P adalah ...',o:['(5, −5)','(−1, 3)','(1, −3)','(−1, −5)','(5, 3)'],a:1,b:'Balikkan rumusnya: x = x′ − a = 2 − 3 = −1 dan y = y′ − b = −1 − (−4) = 3. Jadi P(−1, 3). Cek: (−1 + 3, 3 − 4) = (2, −1) ✓.'}]},
+{n:'Level 2',pl:'Nebula Beta',ic:'🌌',sub:'Translasi bangun dan vektor',tasks:[
+{t:'p',k:'tri',T:[5,3],P:[[-4,-2,'A'],[-1,-2,'B'],[-4,1,'C']],q:'Segitiga ABC ditranslasikan oleh T = (5, 3). Seret seluruh segitiga ke posisi bayangan A′B′C′.'},
+{t:'m',q:'Segitiga A(1, 1), B(4, 1), C(1, 3) ditranslasikan oleh T = (−2, −3). Koordinat C′ adalah ...',o:['(3, 6)','(−1, 6)','(−1, 0)','(3, 0)','(−3, 0)'],a:2,b:'C′ = (1 + (−2), 3 + (−3)) = (−1, 0). Semua titik sudut bergeser sama, sehingga bentuk segitiga tetap.'},
+{t:'m',q:'Titik A(2, 5) dibawa ke A′(−1, 9) oleh suatu translasi. Vektor translasinya adalah ...',o:['(3, −4)','(1, 14)','(−3, 14)','(−1, 4)','(−3, 4)'],a:4,b:'a = x′ − x = −1 − 2 = −3 dan b = y′ − y = 9 − 5 = 4, jadi T = (−3, 4): 3 satuan ke kiri dan 4 satuan ke atas. Awas, jangan terbalik (x − x′).'}]},
+{n:'Level 3',pl:'Galaksi Gamma',ic:'🌠',sub:'Kurva dan komposisi',tasks:[
+{t:'p',k:'par',T:[3,-4],q:'Seret parabola y = x² agar berimpit dengan kurva target (garis putus-putus hijau). Tentukan vektor translasinya.',b:'Puncak target ada di (3, −4), sedangkan puncak y = x² di (0, 0). Maka a = 3 − 0 = 3 (kanan 3) dan b = −4 − 0 = −4 (bawah 4), sehingga T = (3, −4) dan bayangannya y = (x − 3)² − 4.'},
+{t:'m',q:'Parabola y = x² ditranslasikan oleh T = (2, −3). Persamaan bayangannya adalah ...',o:['y = (x − 2)² − 3','y = (x + 2)² − 3','y = (x − 2)² + 3','y = (x + 2)² + 3','y = x² − 2x − 3'],a:0,b:'Rumus: y − b = f(x − a), jadi y − (−3) = (x − 2)², yaitu y = (x − 2)² − 3. Puncak berpindah ke (2, −3). Perhatikan: tanda di dalam kurung berlawanan dengan a.'},
+{t:'m',q:'Titik (3, 3) ditranslasikan oleh T₁ = (2, −1) dilanjutkan T₂ = (−5, 4). Bayangan akhirnya adalah ...',o:['(5, 2)','(−2, 7)','(6, 0)','(0, 6)','(0, 0)'],a:3,b:'Jumlahkan vektornya: T = (2 + (−5), −1 + 4) = (−3, 3). Bayangan = (3 − 3, 3 + 3) = (0, 6). Opsi (5, 2) hanya memakai T₁, opsi (−2, 7) hanya memakai T₂.'}]}];
+const S={name:'',cls:'',ch:0,lv:0,ti:0,res:[[],[],[]],emo:'',ref:[]};
+let cur,locked,off=[0,0],reveal=false,mi=0;
+
+/* ---------- navigasi ---------- */
+function show(id){$$('.scr').forEach(s=>s.hidden=s.id!='s-'+id);scrollTo(0,0);if(id=='map')mapUp();if(id=='mat'){mi=0;mat()}}
+$$('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+$('#st').style.boxShadow=Array.from({length:90},()=>`${Math.random()*100}vw ${Math.random()*100}vh 0 ${Math.random()<.2?1:0}px #fff`).join();
+$('#chs').innerHTML=CH.map((c,i)=>`<button class="cc${i?'':' on'}" data-i="${i}"><span>${c.e}</span><b>${c.n}</b><br><small>${c.r}</small></button>`).join('');
+$$('.cc').forEach(b=>b.onclick=()=>{S.ch=+b.dataset.i;$$('.cc').forEach(x=>x.classList.toggle('on',x==b))});
+$('#go').onclick=()=>{const n=$('#nm').value.trim(),k=$('#kl').value.trim();
+ if(!n||!k){$('#err').textContent='Isi nama dan kelas dulu ya.';return}
+ S.name=n;S.cls=k;$('#err').textContent='';hud();music(true);show('goal')};
+const tot=()=>S.res.flat().filter(Boolean).length;
+function hud(){$('#who').textContent=CH[S.ch].e+' '+S.name+' · '+S.cls;$('#sc').textContent='⭐ '+Math.round(tot()/9*100)}
+
+/* ---------- materi ---------- */
+function mat(){const x=M[mi];$('#mt').textContent=x.t;$('#ml').textContent='Bagian '+(mi+1)+' dari '+M.length+' · '+x.l;$('#mb').innerHTML=x.h;
+ $('#mp').disabled=!mi;$('#mn').textContent=mi==M.length-1?'Ke Peta Misi 🚀':'Berikutnya ›'}
+$('#mp').onclick=()=>{mi--;mat()};
+$('#mn').onclick=()=>{if(mi==M.length-1)show('map');else{mi++;mat();scrollTo(0,0)}};
+
+/* ---------- peta ---------- */
+const stars=i=>{const n=S.res[i].filter(Boolean).length;return '★'.repeat(n)+'☆'.repeat(3-n)};
+function mapUp(){hud();$('#lvs').innerHTML=L.map((l,i)=>{const open=!i||S.res[i-1].length==3;
+ return `<button class="lv" data-i="${i}" ${open?'':'disabled'}><span>${open?l.ic:'🔒'}</span><div><b>${l.n} · ${l.pl}</b><br>${l.sub}</div><em>${stars(i)}</em></button>`}).join('');
+ $$('.lv').forEach(b=>b.onclick=()=>openLv(+b.dataset.i));$('#toRef').disabled=S.res[2].length<3}
+$('#toRef').onclick=()=>show('ref');
+
+/* ---------- bermain ---------- */
+function say(t){$('#av').textContent=CH[S.ch].e;$('#bub').textContent=CH[S.ch].n+': '+t}
+function openLv(i){S.lv=i;S.ti=0;S.res[i]=[];show('play');task()}
+function task(){const l=L[S.lv];cur=l.tasks[S.ti];locked=false;off=[0,0];reveal=false;
+ $('#lvt').textContent=`${l.ic} ${l.n} · ${l.pl} — Tugas ${S.ti+1} dari 3`;$('#q').textContent=cur.q;
+ $('#fb').hidden=$('#nx').hidden=true;
+ const p=cur.t=='p';$('#puz').hidden=$('#pc').hidden=!p;$('#mc').hidden=p;$('#ck').disabled=false;
+ if(p){say('Seret objek di bidang koordinat (atau pakai tombol panah), lalu tekan Cek Jawaban.');size();upd()}
+ else{say('Pilih satu jawaban dari A sampai E.');$('#mc').innerHTML=cur.o.map((o,i)=>`<button class="op" data-i="${i}"><b>${'ABCDE'[i]}.</b>${o}</button>`).join('');
+  $$('.op').forEach(b=>b.onclick=()=>pick(+b.dataset.i))}}
+function result(ok,html){locked=true;S.res[S.lv][S.ti]=ok;sfx(ok);
+ const f=$('#fb');f.className=ok?'ok':'no';f.hidden=false;
+ f.innerHTML=ok?'✅ <b>Benar!</b> '+CH[S.ch].ok:'❌ <b>Belum tepat.</b> '+CH[S.ch].no+'<br><br><b>Pembahasan:</b><br>'+html;
+ say(ok?CH[S.ch].ok:CH[S.ch].no);$('#nx').hidden=false;$('#nx').textContent=S.ti==2?'Selesai Level':'Tugas Berikutnya';hud()}
+function pick(i){if(locked)return;$$('.op').forEach((b,j)=>{if(j==cur.a)b.classList.add('ok');else if(j==i)b.classList.add('no')});
+ result(i==cur.a,cur.b+' Jawaban benar: <b>'+'ABCDE'[cur.a]+'. '+cur.o[cur.a]+'</b>')}
+$('#nx').onclick=()=>{if(S.ti==2)show('map');else{S.ti++;task()}};
+
+/* ---------- puzzle kanvas ---------- */
+const cv=$('#cv'),cx=cv.getContext('2d');let W=300;const G=18;
+function size(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;W=r.width||300;cv.width=cv.height=Math.round(W*d);cx.setTransform(d,0,0,d,0,0);draw()}
+addEventListener('resize',()=>{if(!$('#puz').hidden)size()});
+addEventListener('orientationchange',()=>setTimeout(()=>{if(!$('#puz').hidden)size()},250));
+function draw(){if($('#puz').hidden)return;const c=W/G,X=x=>W/2+x*c,Y=y=>W/2-y*c;
+ cx.clearRect(0,0,W,W);cx.fillStyle='#090428';cx.fillRect(0,0,W,W);
+ const ln=(a,b,d,e)=>{cx.beginPath();cx.moveTo(a,b);cx.lineTo(d,e);cx.stroke()};
+ for(let i=-9;i<=9;i++){cx.strokeStyle=i?'rgba(140,130,255,.2)':'#a99cff';cx.lineWidth=i?1:2;ln(X(i),0,X(i),W);ln(0,Y(i),W,Y(i))}
+ cx.fillStyle='#b9b0ee';cx.font=Math.max(9,c*.5)+'px sans-serif';
+ for(let i=-8;i<=8;i+=2)if(i){cx.fillText(m(i),X(i)-c*.2,Y(0)+c*.65);cx.fillText(m(i),X(0)+c*.15,Y(i)+c*.2)}
+ cx.fillText('x',W-c*.7,Y(0)-c*.2);cx.fillText('y',X(0)+c*.2,c*.7);
+ const sh=(ox,oy,col,dash,sfx)=>{cx.strokeStyle=cx.fillStyle=col;cx.lineWidth=2.5;cx.setLineDash(dash?[6,5]:[]);
+  if(cur.k=='par'){cx.beginPath();for(let x=-9;x<=9;x+=.1){const y=(x-ox)**2+oy;x==-9?cx.moveTo(X(x),Y(y)):cx.lineTo(X(x),Y(y))}cx.stroke();cx.beginPath();cx.arc(X(ox),Y(oy),c*.25,0,7);cx.fill()}
+  else{const P=cur.P.map(p=>[p[0]+ox,p[1]+oy,p[2]]);
+   if(P.length>1){cx.beginPath();P.forEach((p,i)=>i?cx.lineTo(X(p[0]),Y(p[1])):cx.moveTo(X(p[0]),Y(p[1])));cx.closePath();cx.globalAlpha=.18;cx.fill();cx.globalAlpha=1;cx.stroke()}
+   P.forEach(p=>{cx.beginPath();cx.arc(X(p[0]),Y(p[1]),c*.27,0,7);cx.fill();cx.font='bold '+Math.max(11,c*.7)+'px sans-serif';cx.fillText(p[2]+sfx,X(p[0])+c*.35,Y(p[1])-c*.35)})}
+  cx.setLineDash([])};
+ const T=cur.T;if(cur.k=='par'||reveal)sh(T[0],T[1],'#6bf08d',true,'′');
+ sh(0,0,'#5ce1e6',false,'');sh(off[0],off[1],'#ffd166',false,'′')}
+function upd(){const o=off;let s=`<b>Arah x:</b> ${arah(o[0],'kanan','kiri')} · <b>Arah y:</b> ${arah(o[1],'atas','bawah')}<br><b>T = ${pt(o[0],o[1])}</b>`;
+ s+=cur.k=='par'?` · puncak (${m(o[0])}, ${m(o[1])})`:' · '+cur.P.map(p=>p[2]+'′'+pt(p[0]+o[0],p[1]+o[1])).join(' ');
+ $('#ro').innerHTML=s;draw()}
+const cl=v=>Math.max(-12,Math.min(12,v)),gp=e=>{const r=cv.getBoundingClientRect(),c=r.width/G;return[(e.clientX-r.left-r.width/2)/c,-(e.clientY-r.top-r.height/2)/c]};
+let dr=null;
+cv.addEventListener('pointerdown',e=>{if(locked)return;cv.setPointerCapture(e.pointerId);const p=gp(e);dr={x:p[0],y:p[1],o:off.slice()};cv.style.cursor='grabbing'});
+cv.addEventListener('pointermove',e=>{if(!dr)return;const p=gp(e);off=[cl(Math.round(dr.o[0]+p[0]-dr.x)),cl(Math.round(dr.o[1]+p[1]-dr.y))];upd()});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>{dr=null;cv.style.cursor='grab'}));
+$$('.nd button').forEach(b=>b.onclick=()=>{if(locked)return;const d=b.dataset.d.split(',').map(Number);off=[cl(off[0]+d[0]),cl(off[1]+d[1])];upd()});
+$('#rs').onclick=()=>{if(!locked){off=[0,0];upd()}};
+$('#ck').onclick=()=>{if(locked)return;const T=cur.T,ok=off[0]==T[0]&&off[1]==T[1];$('#ck').disabled=true;reveal=!ok;draw();
+ let h=cur.b;if(!h)h='Tambahkan T = '+pt(T[0],T[1])+' ke setiap titik:<br>'+cur.P.map(p=>`${p[2]}′ = (${m(p[0])} + ${pr(T[0])}, ${m(p[1])} + ${pr(T[1])}) = <b>${pt(p[0]+T[0],p[1]+T[1])}</b>`).join('<br>');
+ h+=`<br>Arah yang benar: x ${arah(T[0],'ke kanan','ke kiri')}, y ${arah(T[1],'ke atas','ke bawah')}. Geseranmu: T = ${pt(off[0],off[1])}. Bayangan benar ditampilkan putus-putus hijau.`;
+ result(ok,h)};
+
+/* ---------- refleksi & hasil ---------- */
+$('#em').innerHTML=['😕','😐','🙂','🤩'].map(e=>`<button data-e="${e}" aria-label="Pemahaman ${e}">${e}</button>`).join('');
+$$('#em button').forEach(b=>b.onclick=()=>{S.emo=b.dataset.e;$$('#em button').forEach(x=>x.classList.toggle('on',x==b))});
+$('#fin').onclick=()=>{const r=[1,2,3].map(i=>$('#r'+i).value.trim());
+ if(!S.emo||!r[0]||!r[1]||!r[2]){$('#rerr').textContent='Pilih emoji pemahaman dan isi ketiga pertanyaan refleksi.';return}
+ S.ref=r;const n=tot(),sc=Math.round(n/9*100),q=['Apa yang sudah dipahami','Bagian yang masih sulit','Rencana belajar'];
+ const msg=sc>=80?'Navigator galaksi sejati!':sc>=60?'Hebat, tinggal sedikit lagi!':'Ayo ulangi misi dan baca materi lagi.';
+ $('#endc').innerHTML=`<div class="big">${CH[S.ch].e}</div><h2 style="text-align:center">Misi Selesai!</h2>
+ <p style="text-align:center"><b>${S.name}</b> · Kelas ${S.cls}<br>Pemandu: ${CH[S.ch].n}</p>
+ <div class="big">${sc}</div><p style="text-align:center">${n} dari 9 tugas benar. ${msg}</p>
+ <table>${L.map((l,i)=>`<tr><td>${l.ic} ${l.n} · ${l.sub}</td><td>${stars(i)}</td></tr>`).join('')}</table>
+ <h3>Refleksimu ${S.emo}</h3>${r.map((x,i)=>`<p class="rf"><b>${q[i]}:</b> ${x.replace(/</g,'&lt;')}</p>`).join('')}
+ <button class="b" onclick="location.reload()">Main Lagi</button><button class="b g" onclick="print()">Cetak Hasil</button>`;
+ hud();show('end')};
+
+/* ---------- musik & efek (WebAudio) ---------- */
+let ac,tmr,stp=0;
+const NT=[261.63,329.63,392,493.88,523.25,392,329.63,293.66];
+function tone(f,t,d,g,ty){const o=ac.createOscillator(),v=ac.createGain();o.type=ty;o.frequency.value=f;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.05);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+d+.05)}
+function tick(){const t=ac.currentTime,f=NT[stp%8]*(stp%32<16?1:.75);tone(f,t,.7,.05,'triangle');if(stp%8==0){tone(f/4,t,3.2,.05,'sine');tone(f/2,t,3.2,.03,'sine')}stp++}
+function music(on){if(on){if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();clearInterval(tmr);tmr=setInterval(tick,420)}else clearInterval(tmr);$('#mu').textContent=on?'🔊':'🔇';$('#mu').dataset.on=on?1:''}
+$('#mu').onclick=()=>music(!$('#mu').dataset.on);
+function sfx(ok){if(!ac||!$('#mu').dataset.on)return;const t=ac.currentTime;(ok?[523,659,784]:[220,175]).forEach((f,i)=>tone(f,t+i*.12,.25,.12,ok?'square':'sawtooth'))}
+</script>
+</body>
+</html>
